@@ -1,23 +1,30 @@
-import { Route, Routes } from 'react-router-dom';
-import './App.css';
-import LoadingScreen from './components/LoadingScreen';
-import Navigation from './components/Navigation';
-import AddPerson from './pages/AddPerson';
-import Home from './pages/home';
+import { Navigate, Route, Routes } from 'react-router-dom'
+import './App.css'
+import LoadingScreen from './components/LoadingScreen'
+import Navigation from './components/Navigation'
+import RequireAuth from './components/RequireAuth'
+import AddPerson from './pages/AddPerson'
+import Home from './pages/home'
+import Login from './pages/Login'
 
 function App() {
   return (
-    <div className="App">
+    <div className='App'>
       <LoadingScreen />
-      <Routes >
+      <Routes>
         <Route path='/' element={<Navigation />}>
-          <Route index element={<Home/>} />
-          <Route path='/home' element={<Home/>} />
-          <Route path='/add-new-person' element={<AddPerson />} />
+          <Route path='/login' element={<Login mode='login' />} />
+          <Route path='/register' element={<Login mode='register' />} />
+          <Route index element={<Navigate to='/home' replace />} />
+          <Route path='/home' element={<RequireAuth><Home /></RequireAuth>} />
+          <Route
+            path='/add-new-person'
+            element={<RequireAuth><AddPerson /></RequireAuth>}
+          />
         </Route>
       </Routes>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
