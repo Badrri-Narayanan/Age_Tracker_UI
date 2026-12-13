@@ -3,11 +3,14 @@ import './App.css'
 import LoadingScreen from './components/LoadingScreen'
 import Navigation from './components/Navigation'
 import RequireAuth from './components/RequireAuth'
+import { useAutoSignOut } from './auth/useAutoSignOut'
 import AddPerson from './pages/AddPerson'
 import Home from './pages/home'
 import Login from './pages/Login'
 
 function App() {
+  useAutoSignOut()
+
   return (
     <div className='App'>
       <LoadingScreen />

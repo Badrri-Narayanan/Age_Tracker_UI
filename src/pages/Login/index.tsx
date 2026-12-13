@@ -19,6 +19,7 @@ const setLoading = (status: boolean) => {
 function Login({ mode }: Props) {
   const isRegister = mode === 'register'
   const session = GlobalStore.useState((s) => s.session)
+  const sessionExpired = GlobalStore.useState((s) => s.sessionExpired)
   const navigate = useNavigate()
   const location = useLocation()
   const [username, setUsername] = useState('')
@@ -68,6 +69,9 @@ function Login({ mode }: Props) {
         </Typography>
         <Stack spacing={2}>
           {error && <Alert severity='error'>{error}</Alert>}
+          {!error && sessionExpired && (
+            <Alert severity='info'>Your session expired. Please sign in again.</Alert>
+          )}
           <TextField
             label='Username'
             autoComplete='username'
