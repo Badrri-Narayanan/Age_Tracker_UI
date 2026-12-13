@@ -1,18 +1,8 @@
+import { Alert } from '@mui/material'
 import { useEffect, useState } from 'react'
 import InfoTable from '../../components/InfoTable'
 import { GlobalStore } from '../../store/store'
-import { API_BASE_URL } from '../../config'
-
-type ResponseRow = {
-  id: number
-  name: string
-  date_of_birth: string
-  age: {
-    years: number
-    months: number
-    days: number
-  }
-}
+import { ApiError, listPeople } from '../../api'
 
 const updateLoadingStatus = (status: boolean) => {
   GlobalStore.update((state) => {
@@ -20,32 +10,44 @@ const updateLoadingStatus = (status: boolean) => {
   })
 }
 
+type Row = {
+  id: number
+  name: string
+  dateOfBirth: string
+  age: string
+}
+
 function Home() {
-  const [rows, setRows] = useState([])
+  const session = GlobalStore.useState((s) => s.session)
+  const [rows, setRows] = useState<Row[]>([])
+  const [error, setError] = useState('')
 
   useEffect(() => {
+    if (!session) return
     updateLoadingStatus(true)
-    fetch(`${API_BASE_URL}/people/all`)
-      .then((resp) => resp.json())
-      .then((response) => {
-        const rowList = response.map((i: ResponseRow) => ({
-          name: i.name,
-          dateOfBirth: new Date(i.date_of_birth).toLocaleDateString('en-GB'),
-          age: `${i.age.years} Years ${i.age.months} Months ${i.age.days} Days`,
-          id: i.id,
-        }))
-        setRows(rowList)
+    setError('')
+    listPeople(session)
+      .then((people) => {
+        setRows(
+          people.map((i) => ({
+            name: i.name,
+            dateOfBirth: new Date(i.date_of_birth).toLocaleDateString('en-GB'),
+            age: `${i.age.years} Years ${i.age.months} Months ${i.age.days} Days`,
+            id: i.id,
+          })),
+        )
       })
       .catch((err) => {
-        console.log(err)
+        setError(err instanceof ApiError ? err.message : 'Unable to reach the server')
       })
       .finally(() => {
         updateLoadingStatus(false)
       })
-  }, [setRows])
+  }, [session])
 
   return (
     <div className='home'>
+      {error && <Alert severity='error'>{error}</Alert>}
       <InfoTable rows={rows} />
     </div>
   )

@@ -20,9 +20,10 @@ type Props = {
     open: boolean
     setOpen: (isOpen: boolean) => void
     result: boolean
+    message?: string
 }
 
-const ResultModal: React.FC<Props> = ({ open, setOpen, result }) => {
+const ResultModal: React.FC<Props> = ({ open, setOpen, result, message }) => {
     const handleClose = () => setOpen(false);
 
     return (
@@ -39,7 +40,7 @@ const ResultModal: React.FC<Props> = ({ open, setOpen, result }) => {
                 </Typography>
                 <Typography id="modal-modal-description" sx={{ mt: 2 }}>
                     {
-                        result ? 'Profile created successfullly' : 'Unable to create profile'
+                        result ? 'Profile created successfully' : `Unable to create profile${message ? `: ${message}` : ''}`
                     }
                 </Typography>
                 <Button

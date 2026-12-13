@@ -2,39 +2,33 @@ import { Box, Button, Stack, TextField } from '@mui/material';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import React, { useState } from 'react';
+import { format } from 'date-fns';
 import './styles.css';
 import ResultModal from '../../components/ResultModal';
-import { API_BASE_URL } from '../../config';
+import { addPerson, ApiError } from '../../api';
+import { GlobalStore } from '../../store/store';
 
 function AddPerson() {
     const [name, setName] = useState('')
     const [dateOfBirth, setDateOfBirth] = useState<Date | null>(null)
     const [isResultModalOpen, setIsResultModalOpen] = useState(false);
     const [result, setResult] = useState(false)
+    const [message, setMessage] = useState('')
+    const session = GlobalStore.useState(s => s.session)
 
     const setOpen = (status: boolean) => {
         setIsResultModalOpen(status)
     }
 
     const handleOnSubmit = () => {
-        fetch(`${API_BASE_URL}/people/add`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                name,
-                'date_of_birth': dateOfBirth && dateOfBirth.toISOString().split('T')[0]
-            })
-        })
-            .then(resp => resp.text())
-            .then((response) => {
-                if (response) {
-                    setResult(true)
-                }
+        if (!session || !dateOfBirth) return
+        addPerson(session, name, format(dateOfBirth, 'yyyy-MM-dd'))
+            .then(() => {
+                setResult(true)
+                setMessage('')
             }).catch((err) => {
-                console.log(err)
                 setResult(false)
+                setMessage(err instanceof ApiError ? err.message : 'Unable to reach the server')
             }).finally(() => {
                 setOpen(true)
             })
@@ -78,7 +72,7 @@ function AddPerson() {
                     variant='contained'>Submit</Button>
             </Box>
             {
-                isResultModalOpen && <ResultModal open={isResultModalOpen} setOpen={setOpen} result={result} />
+                isResultModalOpen && <ResultModal open={isResultModalOpen} setOpen={setOpen} result={result} message={message} />
             }
         </div>
     );
