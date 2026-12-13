@@ -1,4 +1,4 @@
-import { clearSession, Session } from './auth/session'
+import { expireSession, Session } from './auth/session'
 import { API_BASE_URL } from './config'
 
 export class ApiError extends Error {
@@ -26,7 +26,7 @@ const request = async <T>(path: string, init: RequestInit, token?: string): Prom
   const resp = await fetch(`${API_BASE_URL}${path}`, { ...init, headers })
   if (resp.status === 401 && token) {
     // The token expired or was rejected, so send the user back to the login page.
-    clearSession()
+    expireSession()
   }
   if (!resp.ok) {
     throw new ApiError(resp.status, await readError(resp))

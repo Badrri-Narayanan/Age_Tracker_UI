@@ -7,12 +7,18 @@ export const saveSession = (session: Session) => {
   writeStoredSession(session)
   GlobalStore.update((state) => {
     state.session = session
+    state.sessionExpired = false
   })
 }
 
-export const clearSession = () => {
+const endSession = (expired: boolean) => {
   writeStoredSession(null)
   GlobalStore.update((state) => {
     state.session = null
+    state.sessionExpired = expired
   })
 }
+
+export const clearSession = () => endSession(false)
+
+export const expireSession = () => endSession(true)
